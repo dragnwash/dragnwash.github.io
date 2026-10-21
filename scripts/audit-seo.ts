@@ -10,6 +10,12 @@ import { isTechnicalStaticFile } from "./seo-audit-paths";
 const output = join(process.cwd(), "out");
 const errors: string[] = [];
 
+// Static App Router pages that are intentionally outside the content registry.
+const standaloneSeoRoutes = [
+  "/games-like-drag-n-wash/",
+  "/secrets-and-easter-eggs/",
+] as const;
+
 function collectHtml(directory: string): string[] {
   return readdirSync(directory).flatMap((name) => {
     const path = join(directory, name);
@@ -48,7 +54,7 @@ if (!existsSync(output)) {
   process.exit(1);
 }
 
-const expectedRoutes = new Set(["/", ...enabledPages.map((page) => `/${page.slug}/`)]);
+const expectedRoutes = new Set(["/", ...enabledPages.map((page) => `/${page.slug}/`), ...standaloneSeoRoutes]);
 const allHtmlFiles = collectHtml(output);
 const contentFiles = allHtmlFiles.filter((path) => {
   const local = relative(output, path).split(sep).join("/");
@@ -73,7 +79,7 @@ if (existsSync(publicDir)) {
   }
 }
 
-const knownRoutes = new Set(["/", ...enabledPages.map((page) => `/${page.slug}/`)]);
+const knownRoutes = new Set(["/", ...enabledPages.map((page) => `/${page.slug}/`), ...standaloneSeoRoutes]);
 const seenTitles = new Map<string, string>();
 
 for (const file of contentFiles) {

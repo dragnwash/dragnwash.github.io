@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "reviewedAt": "2026-09-19",
+  "reviewedAt": "2026-10-21",
   "readyForLaunch": true,
   "node": {
     "verified": [
@@ -28,7 +28,9 @@
         "mods",
         "characters/ryan",
         "characters/conrad",
-        "characters/alexander"
+        "characters/alexander",
+        "games-like-drag-n-wash",
+        "secrets-and-easter-eggs"
       ],
       "expansion": [
         "gameplay",
@@ -53,7 +55,11 @@
         "rewards",
         "ryan-ending-guide"
       ],
-      "passed": true
+      "passed": true,
+      "standalone": [
+        "games-like-drag-n-wash",
+        "secrets-and-easter-eggs"
+      ]
     },
     "wordCounts": {
       "home": {
@@ -115,6 +121,18 @@
         "words": 648,
         "min": 500,
         "passed": true
+      },
+      "games-like-drag-n-wash": {
+        "words": 1535,
+        "scope": "Rendered main content, including hero, table of contents, FAQ, sources and related cards; excluding header and footer.",
+        "method": "HTML-decoded text; regex \\b[\\w]+(?:['’][\\w]+)*\\b",
+        "userProvidedApproximateWords": 1643
+      },
+      "secrets-and-easter-eggs": {
+        "words": 956,
+        "scope": "Rendered main content, including hero, table of contents, FAQ, sources and related cards; excluding header and footer.",
+        "method": "HTML-decoded text; regex \\b[\\w]+(?:['’][\\w]+)*\\b",
+        "userProvidedApproximateWords": 1064
       }
     },
     "expansionPages": [
@@ -209,6 +227,54 @@
       "sitemapIncludesExpansion": true,
       "robotsAllowAll": true,
       "passed": true
+    },
+    "standaloneReview": {
+      "reviewedAt": "2026-10-21",
+      "scope": "Audit recognition and QA report only; page sources, metadata, structured data, navigation and sitemap unchanged from the start of this repair.",
+      "commands": {
+        "npm run typecheck": {
+          "status": "passed",
+          "exitCode": 0
+        },
+        "npm run lint": {
+          "status": "passed",
+          "exitCode": 0
+        },
+        "npm run build:site": {
+          "status": "passed",
+          "exitCode": 0
+        },
+        "npm run audit:seo": {
+          "status": "passed",
+          "exitCode": 0
+        },
+        "npm run qa:artifact": {
+          "status": "passed",
+          "exitCode": 0
+        },
+        "npm run qa:freeze": {
+          "status": "passed",
+          "exitCode": 0
+        },
+        "npm run qa:expansion": {
+          "status": "passed",
+          "exitCode": 0
+        }
+      },
+      "seoAudit": {
+        "errors": 0,
+        "contentHtmlPages": 22,
+        "skippedTechnicalHtmlFiles": 4,
+        "initialSandboxAttempt": "tsx IPC socket creation was denied with EPERM before the audit ran; the same npm command passed when retried outside the sandbox."
+      },
+      "changeScope": {
+        "allowedChangedFiles": [
+          "QA_REPORT.json",
+          "scripts/audit-seo.ts"
+        ],
+        "otherFilesCompared": 87,
+        "otherFilesUnchanged": true
+      }
     }
   }
 }

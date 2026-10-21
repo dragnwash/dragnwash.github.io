@@ -44,7 +44,19 @@ export function SiteHeader({ items }: { items: PrimaryNavItem[] }) {
   }
 
   const linkClass =
-    "site-nav-link whitespace-nowrap px-2.5 py-2 text-sm font-bold text-muted-foreground transition hover:bg-secondary hover:text-foreground md:px-1.5 md:text-sm lg:px-2.5";
+    "site-nav-link whitespace-nowrap px-2.5 py-2 text-sm font-bold text-muted-foreground transition hover:bg-secondary hover:text-foreground md:px-1 md:text-[13px] lg:px-2.5 lg:text-sm";
+  const navigationItems: PrimaryNavItem[] = [
+    ...items,
+    {
+      kind: "menu",
+      label: "More",
+      slug: "more",
+      children: [
+        { label: "Similar Games", slug: "games-like-drag-n-wash" },
+        { label: "Secrets & Easter Eggs", slug: "secrets-and-easter-eggs" },
+      ],
+    },
+  ];
 
   return (
     <header className="site-header relative sticky top-0 z-50">
@@ -78,7 +90,7 @@ export function SiteHeader({ items }: { items: PrimaryNavItem[] }) {
           aria-label="Primary navigation"
           className={`site-nav ${open ? "flex" : "hidden"} absolute inset-x-0 top-16 flex-col gap-1 border-b border-border p-4 shadow-theme md:static md:flex md:flex-row md:flex-nowrap md:items-center md:justify-end md:gap-0.5 md:border-0 md:bg-transparent md:p-0 md:shadow-none`}
         >
-          {items.map((item) => {
+          {navigationItems.map((item) => {
             if (item.kind === "link") {
               return (
                 <Link key={item.slug} href={routePath(item.slug)} className={linkClass} onClick={closeAll}>

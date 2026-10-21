@@ -19,5 +19,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: page.pageType === "updates" || page.pageType === "codes" ? "weekly" as const : "monthly" as const,
       priority: 0.8,
     })),
+    ...["games-like-drag-n-wash", "secrets-and-easter-eggs"].map((slug) => ({
+      url: absoluteUrl(slug),
+      lastModified: "2026-10-21",
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
   ];
 }
