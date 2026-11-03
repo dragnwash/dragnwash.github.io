@@ -1,7 +1,9 @@
 import type { SeoPageDefinition } from "@/config/types";
+import { romanceGuide } from "./romance-guide";
 
 /** New SEO pages added after launch — keep separate from frozen generated pages.json. */
 export const expansionPages: SeoPageDefinition[] = [
+  romanceGuide,
   {
     enabled: true,
     slug: "gameplay",

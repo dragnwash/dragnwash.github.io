@@ -3,7 +3,7 @@ import { siteConfig } from "../config/site";
 import { themes } from "../config/themes";
 import type { InternalLink, PageSection, SeoPageDefinition } from "../config/types";
 import { homePage } from "../content/home";
-import { allPages, enabledCorePages, enabledPages, resourcePages } from "../content/registry";
+import { allPages, enabledCorePages, enabledPages, navigationResourcePages } from "../content/registry";
 
 const errors: string[] = [];
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/;
@@ -102,15 +102,15 @@ const homeTargets = new Set([
 ]);
 for (const page of enabledCorePages) {
   // P0/P1 pages keep crawlable discovery: frozen pages are never edited, so new
-  // pages land in the header Resources menu, footer, and the home router grid,
+  // pages land in the header Resources menu, and footer,
   // which already guarantees at least one crawlable link from home.
-  if ((page.priority === "P0" || page.priority === "P1") && !homeTargets.has(page.slug) && !resourcePages.includes(page)) {
+  if ((page.priority === "P0" || page.priority === "P1") && !homeTargets.has(page.slug) && !navigationResourcePages.includes(page)) {
     fail(`home: missing crawlable link to ${page.priority} page ${page.slug}`);
   }
   const inbound = enabledPages.some((source) =>
     source.slug !== page.slug && ((source.relatedSlugs ?? []).includes(page.slug) || linksFromSections(source.sections).some((link) => link.slug === page.slug)),
   );
-  if (!homeTargets.has(page.slug) && !inbound && !resourcePages.includes(page)) fail(`${page.slug}: orphan page has no inbound link`);
+  if (!homeTargets.has(page.slug) && !inbound && !navigationResourcePages.includes(page)) fail(`${page.slug}: orphan page has no inbound link`);
 }
 
 const externalUrls = [

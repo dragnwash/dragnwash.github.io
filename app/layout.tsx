@@ -9,7 +9,7 @@ import {
   characterDetailPages,
   enabledLegalPages,
   getPrimaryNavItems,
-  resourcePages,
+  navigationResourcePages,
   visibleCorePages,
 } from "@/content/registry";
 import { rootMetadata } from "@/lib/seo";
@@ -25,7 +25,7 @@ const footerCharacterLinks = [
   { label: "All Characters", slug: "characters" },
   ...characterDetailPages.map((page) => ({ label: page.navLabel, slug: page.slug })),
 ];
-const footerResourceLinks = resourcePages.map((page) => ({ label: page.navLabel, slug: page.slug }));
+const footerResourceLinks = navigationResourcePages.map((page) => ({ label: page.navLabel, slug: page.slug }));
 const legalLinks = enabledLegalPages.map((page) => ({ label: page.navLabel, slug: page.slug }));
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

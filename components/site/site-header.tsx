@@ -2,12 +2,14 @@
 
 import { ChevronDown, Menu, X } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
 import type { PrimaryNavItem } from "@/content/registry";
 import { assetPath, routePath } from "@/lib/urls";
 
 export function SiteHeader({ items }: { items: PrimaryNavItem[] }) {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   // Slug of the currently expanded dropdown, desktop and mobile tracked
   // separately so the two layouts never share a boolean or a menu id.
@@ -29,8 +31,11 @@ export function SiteHeader({ items }: { items: PrimaryNavItem[] }) {
 
   useEffect(() => {
     function onPointerDown(event: MouseEvent) {
-      if (!desktopNavRef.current?.contains(event.target as Node)) {
+      if (!desktopNavRef.current?.contains(event.target as Node)
+        && !(event.target as Element).closest("[aria-controls=primary-navigation]")) {
         setActiveDesktopMenu(null);
+        setActiveMobileMenu(null);
+        setOpen(false);
       }
     }
     document.addEventListener("mousedown", onPointerDown);
@@ -44,14 +49,17 @@ export function SiteHeader({ items }: { items: PrimaryNavItem[] }) {
   }
 
   const linkClass =
-    "site-nav-link whitespace-nowrap px-2.5 py-2 text-sm font-bold text-muted-foreground transition hover:bg-secondary hover:text-foreground md:px-1 md:text-[13px] lg:px-2.5 lg:text-sm";
+    "site-nav-link inline-flex min-h-11 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary whitespace-nowrap px-2.5 py-2 text-sm font-bold text-muted-foreground transition hover:bg-secondary hover:text-foreground";
+  const moreSlugs = new Set(["controls-and-tools", "vr-mod", "how-to-escape"]);
   const navigationItems: PrimaryNavItem[] = [
-    ...items,
+    ...items.filter((item) => !moreSlugs.has(item.slug)),
     {
       kind: "menu",
       label: "More",
       slug: "more",
       children: [
+        ...items.filter((item) => item.kind === "link" && moreSlugs.has(item.slug))
+          .map((item) => ({ label: item.label, slug: item.slug })),
         { label: "Similar Games", slug: "games-like-drag-n-wash" },
         { label: "Secrets & Easter Eggs", slug: "secrets-and-easter-eggs" },
       ],
@@ -77,18 +85,20 @@ export function SiteHeader({ items }: { items: PrimaryNavItem[] }) {
 
         <button
           type="button"
-          className="site-nav-toggle border border-border p-2 text-foreground md:hidden"
+          className="site-nav-toggle min-h-11 min-w-11 border border-border p-2 text-foreground xl:hidden"
           aria-label={open ? "Close navigation" : "Open navigation"}
           aria-expanded={open}
+          aria-controls="primary-navigation"
           onClick={() => setOpen((value) => !value)}
         >
           {open ? <X size={20} /> : <Menu size={20} />}
         </button>
 
         <nav
+          id="primary-navigation"
           ref={desktopNavRef}
           aria-label="Primary navigation"
-          className={`site-nav ${open ? "flex" : "hidden"} absolute inset-x-0 top-16 flex-col gap-1 border-b border-border p-4 shadow-theme md:static md:flex md:flex-row md:flex-nowrap md:items-center md:justify-end md:gap-0.5 md:border-0 md:bg-transparent md:p-0 md:shadow-none`}
+          className={`site-nav ${open ? "flex" : "hidden"} absolute inset-x-0 top-16 flex-col gap-1 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border p-4 shadow-theme xl:max-h-none xl:overflow-visible xl:static xl:flex xl:flex-row xl:flex-nowrap xl:items-center xl:justify-end xl:gap-0.5 xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none`}
         >
           {navigationItems.map((item) => {
             if (item.kind === "link") {
@@ -106,7 +116,7 @@ export function SiteHeader({ items }: { items: PrimaryNavItem[] }) {
 
             return (
               <div key={item.slug} className="site-nav-menu">
-                <div className="hidden md:block relative">
+                <div className="hidden xl:block relative">
                   <button
                     type="button"
                     className={`${linkClass} inline-flex items-center gap-1`}
@@ -127,7 +137,8 @@ export function SiteHeader({ items }: { items: PrimaryNavItem[] }) {
                       <Link
                         key={child.slug}
                         href={routePath(child.slug)}
-                        className="block whitespace-nowrap rounded-[calc(var(--radius)*.4)] px-3 py-2 text-sm font-bold text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+                        aria-current={pathname === routePath(child.slug) ? "page" : undefined}
+                        className="flex min-h-11 items-center aria-[current=page]:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary whitespace-nowrap rounded-[calc(var(--radius)*.4)] px-3 py-2 text-sm font-bold text-muted-foreground transition hover:bg-secondary hover:text-foreground"
                         onClick={closeAll}
                       >
                         {child.label}
@@ -136,10 +147,10 @@ export function SiteHeader({ items }: { items: PrimaryNavItem[] }) {
                   </div>
                 </div>
 
-                <div className="md:hidden">
+                <div className="xl:hidden">
                   <button
                     type="button"
-                    className="site-nav-link flex w-full items-center justify-between px-2.5 py-2 text-sm font-bold text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+                    className="site-nav-link flex min-h-11 w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary items-center justify-between px-2.5 py-2 text-sm font-bold text-muted-foreground transition hover:bg-secondary hover:text-foreground"
                     aria-expanded={mobileOpen}
                     aria-controls={mobileMenuId}
                     onClick={() => setActiveMobileMenu(mobileOpen ? null : item.slug)}
@@ -152,7 +163,8 @@ export function SiteHeader({ items }: { items: PrimaryNavItem[] }) {
                       <Link
                         key={child.slug}
                         href={routePath(child.slug)}
-                        className="site-nav-link block px-2.5 py-2 text-sm font-bold text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+                        aria-current={pathname === routePath(child.slug) ? "page" : undefined}
+                        className="site-nav-link flex min-h-11 items-center aria-[current=page]:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary px-2.5 py-2 text-sm font-bold text-muted-foreground transition hover:bg-secondary hover:text-foreground"
                         onClick={closeAll}
                       >
                         {child.label}

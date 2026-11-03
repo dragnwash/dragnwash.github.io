@@ -16,6 +16,12 @@ export const resourcePages = resourceSlugs
   .map((slug) => enabledCorePages.find((page) => page.slug === slug))
   .filter((page): page is SeoPageDefinition => Boolean(page));
 
+// Navigation-only additions must not flow into the frozen homepage resource grid.
+export const navigationResourcePages = [
+  ...resourcePages,
+  ...enabledCorePages.filter((page) => page.slug === "romance-guide"),
+];
+
 export type PrimaryNavItem =
   | { kind: "link"; label: string; slug: string }
   | { kind: "menu"; label: string; slug: string; children: InternalLink[] };
@@ -72,12 +78,12 @@ export function getPrimaryNavItems(): PrimaryNavItem[] {
     return { kind: "link", label: page.navLabel, slug: page.slug };
   });
 
-  if (resourcePages.length) {
+  if (navigationResourcePages.length) {
     items.push({
       kind: "menu",
       label: "Resources",
       slug: "resources",
-      children: resourcePages.map((page) => ({ label: page.navLabel, slug: page.slug })),
+      children: navigationResourcePages.map((page) => ({ label: page.navLabel, slug: page.slug })),
     });
   }
 

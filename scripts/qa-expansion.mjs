@@ -12,6 +12,7 @@ const errors = [];
 const warnings = [];
 
 const NEW_ROUTES = [
+  "/romance-guide/",
   "/gameplay/",
   "/mods/",
   "/characters/ryan/",
@@ -213,6 +214,9 @@ const wordCounts = {};
 for (const route of NEW_ROUTES) {
   const words = visibleWords(readHtml(route));
   wordCounts[route] = words;
+  if (route === "/romance-guide/" && (words < 1000 || words > 1450)) {
+    fail(`${route}: visible word count ${words} outside 1000-1450`);
+  }
   if ((route === "/gameplay/" || route === "/mods/") && words < 700) {
     warn(`${route}: visible word count ${words} lower than expected ~800`);
   }
