@@ -3,7 +3,7 @@ import { siteConfig } from "../config/site";
 import { themes } from "../config/themes";
 import type { InternalLink, PageSection, SeoPageDefinition } from "../config/types";
 import { homePage } from "../content/home";
-import { allPages, enabledCorePages, enabledPages, navigationResourcePages } from "../content/registry";
+import { allPages, enabledCorePages, enabledPages, getPrimaryNavItems, supplementalMoreLinks } from "../content/registry";
 
 const errors: string[] = [];
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/;
@@ -100,17 +100,21 @@ const homeTargets = new Set([
   ...(homeSecondary && "slug" in homeSecondary ? [homeSecondary.slug] : []),
   ...linksFromSections(homePage.sections).map((link) => link.slug),
 ]);
+const navigationSlugs = new Set([
+  ...getPrimaryNavItems().flatMap((item) => item.kind === "menu" ? item.children.map((child) => child.slug) : [item.slug]),
+  ...supplementalMoreLinks.map((link) => link.slug),
+]);
 for (const page of enabledCorePages) {
   // P0/P1 pages keep crawlable discovery: frozen pages are never edited, so new
-  // pages land in the header Resources menu, and footer,
+  // pages land in the shared header navigation and footer,
   // which already guarantees at least one crawlable link from home.
-  if ((page.priority === "P0" || page.priority === "P1") && !homeTargets.has(page.slug) && !navigationResourcePages.includes(page)) {
+  if ((page.priority === "P0" || page.priority === "P1") && !homeTargets.has(page.slug) && !navigationSlugs.has(page.slug)) {
     fail(`home: missing crawlable link to ${page.priority} page ${page.slug}`);
   }
   const inbound = enabledPages.some((source) =>
     source.slug !== page.slug && ((source.relatedSlugs ?? []).includes(page.slug) || linksFromSections(source.sections).some((link) => link.slug === page.slug)),
   );
-  if (!homeTargets.has(page.slug) && !inbound && !navigationResourcePages.includes(page)) fail(`${page.slug}: orphan page has no inbound link`);
+  if (!homeTargets.has(page.slug) && !inbound && !navigationSlugs.has(page.slug)) fail(`${page.slug}: orphan page has no inbound link`);
 }
 
 const externalUrls = [

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { NativeAdSlot } from "@/components/integrations/native-ad-slot";
 import { ResponsiveBanner } from "@/components/integrations/responsive-banner";
 import type { SeoPageDefinition } from "@/config/types";
+import { modExpansionPages } from "@/content/dragn-wash-mod-expansion";
 import { getRelatedPages, visibleCorePages } from "@/content/registry";
 import { pageSchemas } from "@/lib/schema";
 import { assetPath, routePath } from "@/lib/urls";
@@ -25,7 +26,7 @@ export function WikiSeoPage({ page }: { page: SeoPageDefinition }) {
   return (
     <>
       <JsonLd data={pageSchemas(page)} />
-      <main>
+      <main className={modExpansionPages.some((guide) => guide.slug === page.slug) ? "wiki-mod-guide" : undefined}>
         <section className="hero-surface wiki-hero border-b border-border">
           <div className="site-container">
             <Breadcrumbs slug={page.slug} current={page.hero.heading} />

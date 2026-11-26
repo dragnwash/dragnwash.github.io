@@ -11,7 +11,14 @@ const outDir = join(root, "out");
 const errors = [];
 const warnings = [];
 
+const MOD_ROUTES = [
+  "/drag-n-wash-endless-mod/",
+  "/dragon-wash-extras-mod/",
+  "/drag-n-wash-mount-guide/",
+  "/drag-n-wash-steam-workshop/",
+];
 const NEW_ROUTES = [
+  ...MOD_ROUTES,
   "/romance-guide/",
   "/gameplay/",
   "/mods/",
@@ -247,6 +254,34 @@ for (const route of [...FREEZE_ROUTES, ...NEW_ROUTES]) {
   if (!sitemap.includes(expected)) fail(`sitemap missing ${expected}`);
 }
 if (/disallow:\s*\/(gameplay|mods|characters|download-and-platforms|updates)/i.test(robots)) fail("robots blocks expansion routes");
+
+// Additional assertions for November's four guides; retain all earlier checks.
+const mainCharacters = {};
+for (const route of MOD_ROUTES) {
+  const html = readHtml(route);
+  const main = html.match(/<main[\s\S]*?<\/main>/i)?.[0] || "";
+  const text = decode(main.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+  mainCharacters[route] = text.length;
+  if (text.length < 6000) fail(`${route}: main content only ${text.length} characters`);
+  if (/noindex/i.test(meta(html, "robots"))) fail(`${route}: noindex`);
+  if (!meta(html, "robots").includes("index, follow")) fail(`${route}: missing index/follow`);
+  if (!text.includes("Last reviewed: November 26, 2026")) fail(`${route}: missing readable review date`);
+  const nav = home.html.match(/<nav[^>]+id="primary-navigation"[\s\S]*?<\/nav>/)?.[0] || "";
+  if (!hrefs(nav).includes(route)) fail(`${route}: no crawlable header link`);
+  if (!hrefs(main).includes("/")) fail(`${route}: no home link`);
+  const loc = `https://dragnwash.github.io${route}`;
+  if (count(sitemap, new RegExp(`<loc>${loc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</loc>`, "g")) !== 1) fail(`${route}: sitemap entry missing or duplicated`);
+  if (!sitemap.includes(`<loc>${loc}</loc>\n<lastmod>2026-11-26`)) {
+    const entry = sitemap.split("<url>").find((item) => item.includes(`<loc>${loc}</loc>`));
+    if (!entry?.includes("2026-11-26")) fail(`${route}: wrong sitemap date`);
+  }
+  for (const filename of ["llms.txt", "llms-full.txt"]) {
+    if (!readFileSync(join(outDir, filename), "utf8").includes(route.slice(1, -1))) fail(`${filename}: missing ${route}`);
+  }
+  if (!/"@type":"(?:Article|WebPage)"/.test(html)) fail(`${route}: missing article/page schema`);
+  if (/\bTODO\b|placeholder/i.test(text)) fail(`${route}: unfinished copy`);
+}
+console.log("New guide main characters:", JSON.stringify(mainCharacters));
 
 if (errors.length) {
   console.error("Expansion QA failed:\n" + errors.map((e) => `- ${e}`).join("\n"));

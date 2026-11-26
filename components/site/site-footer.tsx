@@ -2,6 +2,7 @@ import { ExternalLink, Mail } from "lucide-react";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import type { InternalLink } from "@/config/types";
+import { modGuidePages } from "@/content/registry";
 import { routePath } from "@/lib/urls";
 
 export function SiteFooter({
@@ -32,7 +33,7 @@ export function SiteFooter({
         <div>
           <p className="mb-3 text-sm font-black uppercase tracking-widest text-foreground">Guides</p>
           <ul className="grid gap-y-2 text-sm text-muted-foreground">
-            {coreLinks.map((link) => (
+            {[...coreLinks, { label: "Mount Guide", slug: "drag-n-wash-mount-guide" }].map((link) => (
               <li key={link.slug}>
                 <Link className="hover:text-primary" href={routePath(link.slug)}>{link.label}</Link>
               </li>
@@ -57,6 +58,12 @@ export function SiteFooter({
                 <li key={link.slug}>
                   <Link className="hover:text-primary" href={routePath(link.slug)}>{link.label}</Link>
                 </li>
+              ))}
+            </ul>
+            <p className="mb-3 mt-6 text-sm font-black uppercase tracking-widest text-foreground">Mod Guides</p>
+            <ul className="grid gap-y-2 text-sm text-muted-foreground">
+              {modGuidePages.map((page) => (
+                <li key={page.slug}><Link className="hover:text-primary" href={routePath(page.slug)}>{page.navLabel}</Link></li>
               ))}
             </ul>
           </div>

@@ -568,3 +568,12 @@ html[data-skin="wiki"] #faq article p {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* New mod guides include long file paths; allow wrapping without changing existing pages. */
+.wiki-mod-guide {
+  overflow-wrap: anywhere;
+}
+.wiki-mod-guide .wiki-page-body > *,
+.wiki-mod-guide .wiki-page-sections-item {
+  min-width: 0;
+}

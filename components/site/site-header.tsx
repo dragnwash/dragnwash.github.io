@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
 import type { PrimaryNavItem } from "@/content/registry";
+import { supplementalMoreLinks } from "@/content/navigation-links";
 import { assetPath, routePath } from "@/lib/urls";
 
 export function SiteHeader({ items }: { items: PrimaryNavItem[] }) {
@@ -60,8 +61,7 @@ export function SiteHeader({ items }: { items: PrimaryNavItem[] }) {
       children: [
         ...items.filter((item) => item.kind === "link" && moreSlugs.has(item.slug))
           .map((item) => ({ label: item.label, slug: item.slug })),
-        { label: "Similar Games", slug: "games-like-drag-n-wash" },
-        { label: "Secrets & Easter Eggs", slug: "secrets-and-easter-eggs" },
+        ...supplementalMoreLinks,
       ],
     },
   ];
@@ -98,12 +98,12 @@ export function SiteHeader({ items }: { items: PrimaryNavItem[] }) {
           id="primary-navigation"
           ref={desktopNavRef}
           aria-label="Primary navigation"
-          className={`site-nav ${open ? "flex" : "hidden"} absolute inset-x-0 top-16 flex-col gap-1 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border p-4 shadow-theme xl:max-h-none xl:overflow-visible xl:static xl:flex xl:flex-row xl:flex-nowrap xl:items-center xl:justify-end xl:gap-0.5 xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none`}
+          className={`site-nav ${open ? "flex" : "hidden"} absolute inset-x-0 top-16 flex-col gap-1 max-h-[calc(100dvh-5rem)] overflow-y-auto border-b border-border p-4 shadow-theme xl:max-h-none xl:overflow-visible xl:static xl:flex xl:flex-row xl:flex-nowrap xl:items-center xl:justify-end xl:gap-0.5 xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none`}
         >
           {navigationItems.map((item) => {
             if (item.kind === "link") {
               return (
-                <Link key={item.slug} href={routePath(item.slug)} className={linkClass} onClick={closeAll}>
+                <Link key={item.slug} href={routePath(item.slug)} className={linkClass} aria-current={pathname === routePath(item.slug) ? "page" : undefined} onClick={closeAll}>
                   {item.label}
                 </Link>
               );
