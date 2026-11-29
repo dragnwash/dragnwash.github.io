@@ -1,6 +1,5 @@
 import type { IntegrationConfig } from "./types";
 import generatedIntegrationsRaw from "../content/generated/integrations.json";
-import { ADSTERRA_NATIVE } from "@/config/adsterra";
 
 type GeneratedIntegrations = {
   gaMeasurementId?: string | null;
@@ -41,11 +40,7 @@ function resolveAnalytics(): IntegrationConfig["analytics"] {
 
 export const integrations: IntegrationConfig = {
   analytics: resolveAnalytics(),
-  ads: {
-    provider: "adsterra",
-    nativeScriptUrl: ADSTERRA_NATIVE.scriptUrl,
-    nativeContainerId: ADSTERRA_NATIVE.containerId,
-  },
+  ads: { provider: "none" },
   verification: {
     google: googleVerification,
     bing: bingVerification,

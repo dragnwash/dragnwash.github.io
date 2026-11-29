@@ -105,8 +105,6 @@ function inspectRoute(route) {
   const hasFaqHeading = /id=["']faq["']|<h2[^>]*>\s*Frequently Asked Questions\s*<\/h2>/i.test(html);
   const hasFaqSchema = jsonLd.some((raw) => /"@type"\s*:\s*"FAQPage"/i.test(raw));
   const hasBreadcrumb = jsonLd.some((raw) => /"@type"\s*:\s*"BreadcrumbList"/i.test(raw));
-  const hasBanner = /adsterra-banner-slot|data-adsterra="banner/i.test(html);
-  const hasNative = /adsterra-native-slot|data-adsterra="native-banner"/i.test(html);
 
   if (h1Count !== 1) fail(`${route}: expected 1 H1, found ${h1Count}`);
   if (h2Count < 1) fail(`${route}: expected at least 1 H2`);
@@ -127,8 +125,6 @@ function inspectRoute(route) {
   if (route !== "/" && !hasBreadcrumb) fail(`${route}: missing BreadcrumbList schema`);
   if (hasFaqHeading && !hasFaqSchema) fail(`${route}: FAQ heading without FAQPage schema`);
   if (!hasFaqHeading && hasFaqSchema) fail(`${route}: FAQPage schema without visible FAQ heading`);
-  if (!hasBanner) fail(`${route}: missing banner ad slot markup`);
-  if (!hasNative) fail(`${route}: missing native ad slot markup`);
 
   return { title, description, links, html };
 }

@@ -1,4 +1,5 @@
 import { integrations } from "@/config/integrations";
+import { manualAdsterra } from "@/config/manual-adsterra";
 import { siteConfig } from "@/config/site";
 import type { SeoPageDefinition } from "@/config/types";
 
@@ -16,7 +17,7 @@ if (integrations.analytics.provider === "pirsch") {
   );
 }
 
-if (integrations.ads.provider === "adsterra") {
+if (manualAdsterra.enabled) {
   privacyIntegrationParagraphs.push(
     "Adsterra advertising is enabled (banner, native, and social bar units). Adsterra may process technical request information and applies its own privacy policy.",
   );

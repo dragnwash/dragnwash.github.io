@@ -3,7 +3,8 @@ import { extname, join, relative } from "node:path";
 
 const root = process.cwd();
 const skippedDirs = new Set([".git", ".next", "node_modules", "out", ".playwright-cli", ".agent"]);
-const skippedFiles = new Set(["package-lock.json", "audit-clean.mjs"]);
+// manual-adsterra.ts holds the official Adsterra GET CODE (managed by Yorich ad management).
+const skippedFiles = new Set(["package-lock.json", "audit-clean.mjs", "manual-adsterra.ts"]);
 const textExtensions = new Set([".ts", ".tsx", ".js", ".mjs", ".json", ".md", ".css", ".html", ".txt", ".yml", ".yaml"]);
 const publicEmail = JSON.parse(readFileSync(join(root, "content/generated/site.json"), "utf8")).contact?.email;
 const legacyLabels = [

@@ -1,7 +1,5 @@
 import { CalendarCheck2 } from "lucide-react";
 import Link from "next/link";
-import { NativeAdSlot } from "@/components/integrations/native-ad-slot";
-import { ResponsiveBanner } from "@/components/integrations/responsive-banner";
 import type { SeoPageDefinition } from "@/config/types";
 import { modExpansionPages } from "@/content/dragn-wash-mod-expansion";
 import { getRelatedPages, visibleCorePages } from "@/content/registry";
@@ -40,14 +38,8 @@ export function WikiSeoPage({ page }: { page: SeoPageDefinition }) {
           </div>
         </section>
 
-        <div className="site-container">
-          <ResponsiveBanner />
-        </div>
-
         <div className="site-container wiki-page-body">
-          {/* Prefer existing TOC as the short spacer so Native stays early (Priority B). */}
           {tocItems.length ? <WikiToc items={tocItems} /> : null}
-          {tocItems.length ? <NativeAdSlot /> : null}
 
           <WikiShell
             sidebar={(
@@ -81,7 +73,6 @@ export function WikiSeoPage({ page }: { page: SeoPageDefinition }) {
           >
             <WikiPageSections
               sections={page.sections}
-              afterFirstSection={tocItems.length ? undefined : <NativeAdSlot />}
             />
             {page.screenshots?.length ? (
               <section id="screenshots" className="scroll-mt-24">
