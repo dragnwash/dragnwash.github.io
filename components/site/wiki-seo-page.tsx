@@ -2,6 +2,7 @@ import { CalendarCheck2 } from "lucide-react";
 import Link from "next/link";
 import type { SeoPageDefinition } from "@/config/types";
 import { modExpansionPages } from "@/content/dragn-wash-mod-expansion";
+import { decemberGuidePages } from "@/content/save-and-localization-guides";
 import { getRelatedPages, visibleCorePages } from "@/content/registry";
 import { pageSchemas } from "@/lib/schema";
 import { assetPath, routePath } from "@/lib/urls";
@@ -24,7 +25,7 @@ export function WikiSeoPage({ page }: { page: SeoPageDefinition }) {
   return (
     <>
       <JsonLd data={pageSchemas(page)} />
-      <main className={modExpansionPages.some((guide) => guide.slug === page.slug) ? "wiki-mod-guide" : undefined}>
+      <main className={decemberGuidePages.some((guide) => guide.slug === page.slug) ? "wiki-mod-guide wiki-december-guide" : modExpansionPages.some((guide) => guide.slug === page.slug) ? "wiki-mod-guide" : undefined}>
         <section className="hero-surface wiki-hero border-b border-border">
           <div className="site-container">
             <Breadcrumbs slug={page.slug} current={page.hero.heading} />

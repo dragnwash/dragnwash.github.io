@@ -152,6 +152,8 @@ export interface PageSection {
   eyebrow?: string;
   intro?: string;
   paragraphs?: string[];
+  /** Short safety note rendered as a highlighted box after the paragraphs. */
+  callout?: string;
   subsections?: Subsection[];
   links?: InternalLink[];
   externalLinks?: ExternalLink[];

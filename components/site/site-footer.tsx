@@ -33,7 +33,11 @@ export function SiteFooter({
         <div>
           <p className="mb-3 text-sm font-black uppercase tracking-widest text-foreground">Guides</p>
           <ul className="grid gap-y-2 text-sm text-muted-foreground">
-            {[...coreLinks, { label: "Mount Guide", slug: "drag-n-wash-mount-guide" }].map((link) => (
+            {[
+              ...coreLinks,
+              { label: "Mount Guide", slug: "drag-n-wash-mount-guide" },
+              { label: "Save Location & Fixes", slug: "drag-n-wash-save-location" },
+            ].map((link) => (
               <li key={link.slug}>
                 <Link className="hover:text-primary" href={routePath(link.slug)}>{link.label}</Link>
               </li>

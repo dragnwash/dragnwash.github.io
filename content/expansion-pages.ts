@@ -1,11 +1,13 @@
 import type { SeoPageDefinition } from "@/config/types";
 import { modExpansionPages } from "./dragn-wash-mod-expansion";
 import { romanceGuide } from "./romance-guide";
+import { decemberGuidePages } from "./save-and-localization-guides";
 
 /** New SEO pages added after launch — keep separate from frozen generated pages.json. */
 export const expansionPages: SeoPageDefinition[] = [
   ...modExpansionPages,
   romanceGuide,
+  ...decemberGuidePages,
   {
     enabled: true,
     slug: "gameplay",

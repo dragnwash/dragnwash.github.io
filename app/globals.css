@@ -577,3 +577,27 @@ html[data-skin="wiki"] #faq article p {
 .wiki-mod-guide .wiki-page-sections-item {
   min-width: 0;
 }
+
+/* Safety note box used by the December save and localization guides (sections with `callout`). */
+.wiki-callout {
+  margin-top: 1rem;
+  padding: .85rem 1rem;
+  border: 1px solid hsl(var(--primary) / .45);
+  border-left-width: 4px;
+  border-radius: calc(var(--radius) * .55);
+  background: hsl(var(--primary) / .08);
+  color: hsl(var(--foreground));
+  font-weight: 600;
+  line-height: 1.6;
+}
+/* December guides: wide tables scroll inside their own frame on phones instead of squeezing words. */
+.wiki-december-guide .wiki-page-sections-item > section {
+  min-width: 0;
+}
+.wiki-december-guide table:has(th:nth-child(3)) {
+  min-width: 40rem;
+}
+.wiki-december-guide th,
+.wiki-december-guide td {
+  overflow-wrap: break-word;
+}

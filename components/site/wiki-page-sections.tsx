@@ -20,6 +20,7 @@ export function WikiPageSections({
             <h2>{section.heading}</h2>
             {section.intro ? <p className="section-lead">{section.intro}</p> : null}
             {section.paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            {section.callout ? <p className="wiki-callout" role="note">{section.callout}</p> : null}
 
             {section.subsections?.length ? (
               <div className="wiki-subsections">

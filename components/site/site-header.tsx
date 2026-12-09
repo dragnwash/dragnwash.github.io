@@ -50,7 +50,7 @@ export function SiteHeader({ items }: { items: PrimaryNavItem[] }) {
   }
 
   const linkClass =
-    "site-nav-link inline-flex min-h-11 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary whitespace-nowrap px-2.5 py-2 text-sm font-bold text-muted-foreground transition hover:bg-secondary hover:text-foreground";
+    "site-nav-link inline-flex min-h-11 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary whitespace-nowrap px-2.5 py-2 text-sm font-bold text-muted-foreground transition hover:bg-secondary hover:text-foreground aria-[current=page]:text-primary data-[active=true]:text-primary";
   const moreSlugs = new Set(["controls-and-tools", "vr-mod", "how-to-escape"]);
   const navigationItems: PrimaryNavItem[] = [
     ...items.filter((item) => !moreSlugs.has(item.slug)),
@@ -113,6 +113,8 @@ export function SiteHeader({ items }: { items: PrimaryNavItem[] }) {
             const mobileMenuId = `nav-menu-${item.slug}-mobile`;
             const desktopOpen = activeDesktopMenu === item.slug;
             const mobileOpen = activeMobileMenu === item.slug;
+            // Marks the group that contains the current page.
+            const groupActive = item.children.some((child) => pathname === routePath(child.slug));
 
             return (
               <div key={item.slug} className="site-nav-menu">
@@ -120,6 +122,7 @@ export function SiteHeader({ items }: { items: PrimaryNavItem[] }) {
                   <button
                     type="button"
                     className={`${linkClass} inline-flex items-center gap-1`}
+                    data-active={groupActive}
                     aria-expanded={desktopOpen}
                     aria-controls={desktopMenuId}
                     aria-haspopup="true"
@@ -150,7 +153,8 @@ export function SiteHeader({ items }: { items: PrimaryNavItem[] }) {
                 <div className="xl:hidden">
                   <button
                     type="button"
-                    className="site-nav-link flex min-h-11 w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary items-center justify-between px-2.5 py-2 text-sm font-bold text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+                    className="site-nav-link flex min-h-11 w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary items-center justify-between px-2.5 py-2 text-sm font-bold text-muted-foreground transition hover:bg-secondary hover:text-foreground data-[active=true]:text-primary"
+                    data-active={groupActive}
                     aria-expanded={mobileOpen}
                     aria-controls={mobileMenuId}
                     onClick={() => setActiveMobileMenu(mobileOpen ? null : item.slug)}

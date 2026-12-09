@@ -17,8 +17,13 @@ const MOD_ROUTES = [
   "/drag-n-wash-mount-guide/",
   "/drag-n-wash-steam-workshop/",
 ];
+const DECEMBER_ROUTES = [
+  "/drag-n-wash-save-location/",
+  "/drag-n-wash-localization-mod/",
+];
 const NEW_ROUTES = [
   ...MOD_ROUTES,
+  ...DECEMBER_ROUTES,
   "/romance-guide/",
   "/gameplay/",
   "/mods/",
@@ -278,6 +283,71 @@ for (const route of MOD_ROUTES) {
   if (/\bTODO\b|placeholder/i.test(text)) fail(`${route}: unfinished copy`);
 }
 console.log("New guide main characters:", JSON.stringify(mainCharacters));
+
+// December 2026 guides: save location and localization mod.
+const decemberExpectations = {
+  "/drag-n-wash-save-location/": {
+    title: "Drag N Wash Save Location, Backup & Corrupted Save Fix",
+    h1: "Drag N Wash Save Location, Backup and Corrupted Save Fix",
+    mustLink: ["/mods/", "/drag-n-wash-localization-mod/"],
+  },
+  "/drag-n-wash-localization-mod/": {
+    title: "Drag N Wash Localization Mod & Translation Install Guide",
+    h1: "Drag N Wash Localization Mod and Translation Guide",
+    mustLink: ["/mods/", "/drag-n-wash-save-location/", "/drag-n-wash-steam-workshop/"],
+  },
+};
+const homeNav = home.html.match(/<nav[^>]+id="primary-navigation"[\s\S]*?<\/nav>/)?.[0] || "";
+const homeFooter = home.html.match(/<footer[\s\S]*?<\/footer>/)?.[0] || "";
+for (const route of DECEMBER_ROUTES) {
+  const expected = decemberExpectations[route];
+  const html = readHtml(route);
+  const main = html.match(/<main[\s\S]*?<\/main>/i)?.[0] || "";
+  const text = decode(main.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+  const title = decode(html.match(/<title>([^<]*)<\/title>/i)?.[1] || "");
+  const h1 = decode(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, "").trim() || "");
+  if (title !== expected.title) fail(`${route}: title ${title}`);
+  if (h1 !== expected.h1) fail(`${route}: H1 ${h1}`);
+  if (!meta(html, "robots").includes("index, follow")) fail(`${route}: missing index/follow`);
+  if (text.length < 6000) fail(`${route}: main content only ${text.length} characters`);
+  if (!text.includes("Last checked: December 2026")) fail(`${route}: missing "Last checked: December 2026"`);
+  if (/\bTODO\b|placeholder|guaranteed recovery|100% fix/i.test(text)) fail(`${route}: unfinished or overpromising copy`);
+  if (!hrefs(homeNav).includes(route)) fail(`${route}: no crawlable header link`);
+  if (!hrefs(homeFooter).includes(route)) fail(`${route}: no crawlable footer link`);
+  for (const href of expected.mustLink) if (!hrefs(main).includes(href)) fail(`${route}: missing contextual link to ${href}`);
+  const jsonLd = [...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
+  const parsed = [];
+  for (const raw of jsonLd) {
+    try { parsed.push(JSON.parse(raw)); } catch { fail(`${route}: JSON-LD does not parse`); }
+  }
+  const flat = parsed.flatMap((item) => (Array.isArray(item) ? item : [item]));
+  const faqSchema = flat.find((item) => item["@type"] === "FAQPage");
+  const visibleQuestions = [...main.matchAll(/<section id="faq"[\s\S]*?<\/section>/gi)].flatMap((m) => [...m[0].matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>/gi)].map((q) => decode(q[1].replace(/<[^>]+>/g, "").trim())));
+  const schemaQuestions = (faqSchema?.mainEntity || []).map((item) => item.name);
+  if (!faqSchema || JSON.stringify(visibleQuestions) !== JSON.stringify(schemaQuestions)) fail(`${route}: FAQPage schema does not match visible FAQ`);
+  const crumbs = flat.find((item) => item["@type"] === "BreadcrumbList");
+  if (crumbs?.itemListElement?.at(-1)?.item !== `https://dragnwash.github.io${route}`) fail(`${route}: breadcrumb schema does not end at the page URL`);
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
+  if (duplicateIds.length) fail(`${route}: duplicate ids ${[...new Set(duplicateIds)].join(", ")}`);
+  const loc = `https://dragnwash.github.io${route}`;
+  const entries = sitemap.split("<url>").filter((item) => item.includes(`<loc>${loc}</loc>`));
+  if (entries.length !== 1) fail(`${route}: sitemap entry missing or duplicated`);
+  else if (!entries[0].includes("2026-12-09")) fail(`${route}: wrong sitemap date`);
+  for (const filename of ["llms.txt", "llms-full.txt"]) {
+    if (!readFileSync(join(outDir, filename), "utf8").includes(route.slice(1, -1))) fail(`${filename}: missing ${route}`);
+  }
+}
+// Old pages that received one contextual link each.
+for (const [route, target] of [
+  ["/mods/", "/drag-n-wash-localization-mod/"],
+  ["/mods/", "/drag-n-wash-save-location/"],
+  ["/drag-n-wash-steam-workshop/", "/drag-n-wash-localization-mod/"],
+]) {
+  const main = readHtml(route).match(/<main[\s\S]*?<\/main>/i)?.[0] || "";
+  const linkCount = hrefs(main).filter((href) => href === target).length;
+  if (linkCount !== 1) fail(`${route}: expected exactly 1 body link to ${target}, found ${linkCount}`);
+}
 
 if (errors.length) {
   console.error("Expansion QA failed:\n" + errors.map((e) => `- ${e}`).join("\n"));

@@ -1,7 +1,7 @@
 import type { HomePageDefinition, PageSection, SeoPageDefinition } from "@/config/types";
 
 function sectionText(section: PageSection) {
-  const parts = [section.heading, section.intro, ...(section.paragraphs ?? [])];
+  const parts = [section.heading, section.intro, ...(section.paragraphs ?? []), section.callout];
   for (const subsection of section.subsections ?? []) {
     parts.push(subsection.heading, ...subsection.paragraphs, ...(subsection.bullets ?? []));
   }

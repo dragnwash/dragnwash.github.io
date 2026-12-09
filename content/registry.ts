@@ -22,9 +22,16 @@ export const navigationResourcePages = [
   ...enabledCorePages.filter((page) => page.slug === "romance-guide"),
 ];
 
-export const modGuidePages = enabledCorePages.filter((page) =>
-  ["drag-n-wash-endless-mod", "dragon-wash-extras-mod", "drag-n-wash-steam-workshop"].includes(page.slug),
-);
+export const modGuideSlugs = [
+  "drag-n-wash-endless-mod",
+  "dragon-wash-extras-mod",
+  "drag-n-wash-steam-workshop",
+  "drag-n-wash-localization-mod",
+] as const;
+
+export const modGuidePages = modGuideSlugs
+  .map((slug) => enabledCorePages.find((page) => page.slug === slug))
+  .filter((page): page is SeoPageDefinition => Boolean(page));
 
 export { supplementalMoreLinks } from "./navigation-links";
 
@@ -95,9 +102,7 @@ export function getPrimaryNavItems(): PrimaryNavItem[] {
 
   items.push({
     kind: "menu", label: "Mod Guides", slug: "mod-guides",
-    children: ["drag-n-wash-endless-mod", "dragon-wash-extras-mod", "drag-n-wash-steam-workshop"]
-      .map((slug) => enabledCorePages.find((page) => page.slug === slug)!)
-      .map((page) => ({ label: page.navLabel, slug: page.slug })),
+    children: modGuidePages.map((page) => ({ label: page.navLabel, slug: page.slug })),
   });
 
   return items;
